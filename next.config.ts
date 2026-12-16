@@ -1,8 +1,13 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+
+const basePath = process.env.PAGES_BASE_PATH || "";
 
 const nextConfig: NextConfig = {
   output: "export",
-  basePath: process.env.PAGES_BASE_PATH || "",
+  trailingSlash: true,
+  basePath,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   turbopack: {
     rules: {
       "*.css": {
@@ -12,5 +17,11 @@ const nextConfig: NextConfig = {
     },
   },
 };
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ["remark-gfm", "remark-frontmatter", "remark-mdx-frontmatter"],
+    rehypePlugins: ["rehype-slug", ["@shikijs/rehype", { theme: "vesper" }]],
+  },
+});
 
-export default nextConfig;
+export default withMDX(nextConfig);

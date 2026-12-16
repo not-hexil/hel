@@ -4,13 +4,15 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   banner,
   commands,
-  crashLog,
   palette,
   prompt,
   sections,
+  sites,
+  type LogLine,
   type Row,
   type Fetch,
 } from "@/lib/terminal";
+import "./terminal.css";
 
 const NOISE = "▓▒░█▚▞#%&@$*?!<>/\\|=+~^";
 
@@ -118,13 +120,13 @@ function Box({ section, uptime }: { section: Fetch; uptime: string }) {
 function Fetch({ uptime, logo }: { uptime: string; logo: string }) {
   return (
     <div className="fetch">
-      <h1
+      <h3
         className="banner glitch"
         data-text={banner}
         style={{ "--chars": banner.length } as React.CSSProperties}
       >
         {banner}
-      </h1>
+      </h3>
       <div className="fetch-body">
         {logo && (
           <pre className="logo glitch" data-text={logo} aria-hidden>
@@ -148,16 +150,16 @@ function Fetch({ uptime, logo }: { uptime: string; logo: string }) {
 
 const TAG = { fail: "FAILED", warn: " WARN ", info: "  OK  " } as const;
 
-function Crash({ instant }: { instant?: boolean }) {
-  const [count, setCount] = useState(instant ? crashLog.length : 0);
+function Boot({ log }: { log: LogLine[] }) {
+  const [count, setCount] = useState(0);
   useEffect(() => {
-    if (count >= crashLog.length) return;
-    const id = setTimeout(() => setCount((c) => c + 1), 350 + Math.random() * 400);
+    if (count >= log.length) return;
+    const id = setTimeout(() => setCount((c) => c + 1), 220 + Math.random() * 200);
     return () => clearTimeout(id);
-  }, [count]);
+  }, [count, log.length]);
   return (
     <div className="crash">
-      {crashLog.slice(0, count).map((line, i) => (
+      {log.slice(0, count).map((line, i) => (
         <div key={i} className="log">
           [<span className={`tag ${line.level}`}>{TAG[line.level]}</span>]{" "}
           <Glitchy text={line.text} />
@@ -167,9 +169,23 @@ function Crash({ instant }: { instant?: boolean }) {
   );
 }
 
+function Mounts() {
+  return (
+    <ul className="mounts">
+      {sites.map((s) => (
+        <li key={s.name}>
+          {s.url ? <a href={s.url}>{s.name}</a> : <span className="p-dim">{s.name}</span>}
+          <span>{s.url ? s.about : `${s.about} (not mounted)`}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 type Entry =
   | { id: number; kind: "fetch" }
-  | { id: number; kind: "crash"; instant?: boolean }
+  | { id: number; kind: "crash" }
+  | { id: number; kind: "mounts" }
   | { id: number; kind: "cmd"; text: string }
   | { id: number; kind: "out"; lines: string[] };
 
@@ -179,6 +195,7 @@ let nextId = 0;
 const boot = (): Entry[] => [
   { id: nextId++, kind: "fetch" },
   { id: nextId++, kind: "crash" },
+  { id: nextId++, kind: "mounts" },
 ];
 
 function PromptLine({ children }: { children: React.ReactNode }) {
@@ -202,7 +219,7 @@ const REBOOT: [Power, number][] = [
   ["glitch-in", 450],
 ];
 
-export default function Terminal({ logo }: { logo: string }) {
+export default function Terminal({ logo, log }: { logo: string; log: LogLine[] }) {
   const [base, setBase] = useState<Entry[]>(boot);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [input, setInput] = useState("");
@@ -211,12 +228,12 @@ export default function Terminal({ logo }: { logo: string }) {
   const [power, setPower] = useState<Power>("on");
   const busy = power !== "on";
   const inputRef = useRef<HTMLInputElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const uptime = useUptime();
   const clock = useClock();
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    if (entries.length) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [entries]);
 
   const push = (...e: NewEntry[]) =>
@@ -232,8 +249,22 @@ export default function Terminal({ logo }: { logo: string }) {
     const [name, ...args] = text.split(/\s+/);
     if (name === "clear") return setEntries([]);
     if (name === "fetch" || name === "fastfetch") return push({ kind: "fetch" });
+    if (name === "ls") return push({ kind: "mounts" });
+    if (name === "exit") {
+      push({ kind: "out", lines: ["logout"] });
+      return window.scrollTo({ top: 0 });
+    }
+    if (name === "open") {
+      const site = sites.find((s) => s.name === args[0]);
+      if (site?.url) {
+        push({ kind: "out", lines: [`opening ${site.name}...`] });
+        return window.location.assign(site.url);
+      }
+      const why = site ? `${site.name}: not mounted yet` : args[0] ? `${args[0]}: no such site` : "usage: open <site>";
+      return push({ kind: "out", lines: [args[0] ? `open: ${why}` : why] });
+    }
     if (name === "reboot") {
-      push({ kind: "out", lines: ["attempting to boot host os..."] });
+      push({ kind: "out", lines: ["blinking..."] });
       let at = 300;
       for (const [phase, ms] of REBOOT) {
         setTimeout(() => {
@@ -248,7 +279,7 @@ export default function Terminal({ logo }: { logo: string }) {
       setTimeout(() => setPower("on"), at);
       return;
     }
-    const cmd = commands[name];
+    const cmd = Object.hasOwn(commands, name) ? commands[name] : undefined;
     push({
       kind: "out",
       lines: cmd ? cmd.run(args) : [`fish: Unknown command: ${name}`],
@@ -278,17 +309,19 @@ export default function Terminal({ logo }: { logo: string }) {
   };
 
   return (
-    <>
+    <div className="terminal">
     {power === "off" && <div className="crt-dot" aria-hidden />}
-    <div className={`screen power-${power}`} onClick={() => inputRef.current?.focus()}>
-      <div className="scroll">
+    <div className={`screen power-${power}`} onClick={() => inputRef.current?.focus({ preventScroll: true })}>
+      <div className="scroll" ref={scrollRef}>
         <div className="stage">
         {[...base, ...entries].map((e) => {
           switch (e.kind) {
             case "fetch":
               return <Fetch key={e.id} uptime={uptime} logo={logo} />;
             case "crash":
-              return <Crash key={e.id} instant={e.instant} />;
+              return <Boot key={e.id} log={log} />;
+            case "mounts":
+              return <Mounts key={e.id} />;
             case "cmd":
               return (
                 <PromptLine key={e.id}>
@@ -313,7 +346,6 @@ export default function Terminal({ logo }: { logo: string }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKey}
-              autoFocus
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
@@ -321,21 +353,22 @@ export default function Terminal({ logo }: { logo: string }) {
             />
           </PromptLine>
         )}
-        <div ref={endRef} />
         </div>
       </div>
 
-      <div className="statusbar" aria-hidden>
+      <div className="statusbar">
         <span>
-          <span className="p-dim">⏎</span> <i>0s</i> <span className="p-dim">✓</span>
+          <span className="status-last" aria-hidden>
+            <span className="p-dim">⏎</span> <i>0s</i> <span className="p-dim">✓</span>
+          </span>
         </span>
         <span>
           <span className="p-dim">▢</span> <b>{prompt.host}</b> <span className="p-dim">△</span>{" "}
-          <i>main</i> <span className="p-dim">│</span> <span className="fail">host down</span>{" "}
+          <i>main</i> <span className="p-dim">│</span> <b>awake</b>{" "}
           <span className="p-dim">│</span> <i>{clock}</i>
         </span>
       </div>
     </div>
-    </>
+    </div>
   );
 }

@@ -1,0 +1,25 @@
+export const furs = {
+  red: ["#d2453c", "#5b8f9c"],
+  orange: ["#e8802f", "#4c6f8c"],
+  yellow: ["#efc02f", "#7a5f9a"],
+  lime: ["#a3c83a", "#5a4a78"],
+  green: ["#3f9a56", "#d9a55e"],
+  teal: ["#2f9d98", "#c9725a"],
+  sky: ["#69bfe6", "#a0566a"],
+  blue: ["#3f6fd1", "#d8a050"],
+  purple: ["#8a55c4", "#c9a94e"],
+  magenta: ["#c93f9c", "#4f8f86"],
+  pink: ["#f28fb4", "#56799c"],
+  brown: ["#95603a", "#7fa79a"],
+  black: ["#4b4d57", "#c2705c"],
+  white: ["#e9ebee", "#4f7f8f"],
+  navy: ["#34488f", "#d98a6a"],
+  maroon: ["#93324a", "#8fb0a0"],
+  mint: ["#8fdcb6", "#7a5070"],
+  lavender: ["#b7a4ea", "#5f7a58"],
+  peach: ["#f3b48c", "#4f6f80"],
+  olive: ["#82853c", "#b98aa0"],
+  sand: ["#cdb07e", "#51658c"],
+} as const;
+export type Fur = keyof typeof furs;
+export const DRESSED = 14;

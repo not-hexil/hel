@@ -1,0 +1,32 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px; --crt: min(80vw, 117vh);
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  --color-paper: oklch(17% 0.018 162); --color-paper-2: oklch(26% 0.024 162); --color-paper-3: oklch(32% 0.028 162); --color-sheet: oklch(21.5% 0.021 162);
+  --color-ink: oklch(94% 0.014 155); --color-ink-2: oklch(84% 0.02 158); --color-muted: oklch(72% 0.026 160);
+  --color-rule: oklch(36% 0.03 160); --color-grid: oklch(21.5% 0.024 160);
+  --color-copper: oklch(68% 0.145 45); --color-copper-ink: oklch(76% 0.125 42);
+
+  --color-fur: oklch(44% 0.03 160); --color-pitch: oklch(12% 0.014 165);
+  --color-accent: var(--color-copper-ink); --color-accent-ink: var(--color-sheet); --color-focus: var(--color-copper-ink);
+  --font-display: var(--font-shantell), ui-rounded, sans-serif; --font-body: var(--font-albert), ui-sans-serif, sans-serif; --font-outlier: var(--font-jetbrains), ui-monospace, monospace;
+  --radius-card: 4px; --radius-hand: 14px 4px 16px 5px / 5px 15px 4px 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.01em;
+}
+
+.terminal {
+  --color-paper: oklch(17% 0.014 45); --color-paper-3: oklch(27% 0.022 45);
+  --color-ink: oklch(94% 0.012 75); --color-muted: oklch(80% 0.022 65);
+  --color-alert: oklch(78% 0.13 25); --color-amber: oklch(82% 0.12 80);
+  --color-copper: oklch(78% 0.12 52);
+  --color-verdigris: oklch(76% 0.09 166); --color-verdigris-deep: oklch(38% 0.056 166);
+  --color-accent: oklch(80% 0.095 166);
+  --color-shade: oklch(0% 0 0); --color-glare: oklch(100% 0 0);
+}
