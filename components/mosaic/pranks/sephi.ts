@@ -101,7 +101,9 @@ export const sephi = async (w: World, stage: Stage) => {
       });
       if (lit >= all.length + 0.5) done();
     });
-    w.wait(2500).then(() => w.bark("sephi", "“Rage, rage against the dying of the light.”", 5200));
+    w.wait(1200)
+      .then(() => (w.bark("sephi", "“Do not go gentle into that good night.”", 3400), w.wait(3400)))
+      .then(() => w.bark("sephi", "“Rage, rage against the dying of the light.”", 5200));
   });
   held.off();
   await w.say("sephi", "Look up. Everyone came.");
